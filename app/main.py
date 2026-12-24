@@ -40,7 +40,9 @@ def create_app() -> FastAPI:
         start = time.perf_counter()
         response = await call_next(request)
         cost_ms = (time.perf_counter() - start) * 1000
-        logger.info("%s %s %s %.1fms", request.method, request.url.path, response.status_code, cost_ms)
+        logger.info(
+            "%s %s %s %.1fms", request.method, request.url.path, response.status_code, cost_ms
+        )
         return response
 
     register_exception_handlers(app)

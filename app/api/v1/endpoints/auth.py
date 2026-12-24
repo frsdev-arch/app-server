@@ -12,7 +12,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=ApiResponse[TokenResponse], summary="登录")
-async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> ApiResponse[TokenResponse]:
+async def login(
+    payload: LoginRequest, db: AsyncSession = Depends(get_db)
+) -> ApiResponse[TokenResponse]:
     user = await auth_service.authenticate_user(db, payload.username, payload.password)
     if user is None:
         raise BusinessException(

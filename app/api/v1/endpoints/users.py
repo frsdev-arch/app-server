@@ -14,8 +14,12 @@ from app.services import user_service
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("", response_model=ApiResponse[UserOut], status_code=status.HTTP_201_CREATED, summary="创建用户")
-async def create_user(payload: UserCreate, db: AsyncSession = Depends(get_db)) -> ApiResponse[UserOut]:
+@router.post(
+    "", response_model=ApiResponse[UserOut], status_code=status.HTTP_201_CREATED, summary="创建用户"
+)
+async def create_user(
+    payload: UserCreate, db: AsyncSession = Depends(get_db)
+) -> ApiResponse[UserOut]:
     user = await user_service.create_user(db, payload)
     return ApiResponse(data=UserOut.model_validate(user))
 
@@ -46,6 +50,8 @@ async def get_user(user_id: int, db: AsyncSession = Depends(get_db)) -> ApiRespo
     user = await user_service.get_user(db, user_id)
     if user is None:
         raise BusinessException(
-            code=ErrorCode.USER_NOT_FOUND, message="用户不存在", status_code=status.HTTP_404_NOT_FOUND
+            code=ErrorCode.USER_NOT_FOUND,
+            message="用户不存在",
+            status_code=status.HTTP_404_NOT_FOUND,
         )
     return ApiResponse(data=UserOut.model_validate(user))

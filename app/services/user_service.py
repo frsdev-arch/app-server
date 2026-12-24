@@ -20,19 +20,16 @@ async def get_user(db: AsyncSession, user_id: int) -> User | None:
 
 async def list_users(db: AsyncSession, page: int, page_size: int) -> tuple[list[User], int]:
     total = (await db.execute(select(func.count()).select_from(User))).scalar_one()
-    stmt = (
-        select(User)
-        .order_by(User.id.desc())
-        .limit(page_size)
-        .offset((page - 1) * page_size)
-    )
+    stmt = select(User).order_by(User.id.desc()).limit(page_size).offset((page - 1) * page_size)
     users = (await db.execute(stmt)).scalars().all()
     return list(users), total
 
 
 async def create_user(db: AsyncSession, payload: UserCreate) -> User:
     if await get_user_by_username(db, payload.username) is not None:
-        raise BusinessException(code=ErrorCode.USERNAME_EXISTS, message="用户名已存在", status_code=409)
+        raise BusinessException(
+            code=ErrorCode.USERNAME_EXISTS, message="用户名已存在", status_code=409
+        )
 
     user = User(
         username=payload.username,

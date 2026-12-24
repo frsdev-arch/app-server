@@ -1,5 +1,3 @@
-import logging
-import logging.handlers
 from logging.config import dictConfig
 
 from app.core.config import BASE_DIR

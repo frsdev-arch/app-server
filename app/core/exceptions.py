@@ -59,7 +59,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         return _fail(exc.status_code, exc.code, exc.message, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         errors = [
             {
                 "field": ".".join(str(part) for part in err["loc"] if part != "body"),
@@ -71,8 +73,15 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
-        code_map = {400: 40000, 401: ErrorCode.UNAUTHORIZED, 403: ErrorCode.FORBIDDEN, 404: ErrorCode.NOT_FOUND}
-        return _fail(exc.status_code, code_map.get(exc.status_code, exc.status_code), str(exc.detail))
+        code_map = {
+            400: 40000,
+            401: ErrorCode.UNAUTHORIZED,
+            403: ErrorCode.FORBIDDEN,
+            404: ErrorCode.NOT_FOUND,
+        }
+        return _fail(
+            exc.status_code, code_map.get(exc.status_code, exc.status_code), str(exc.detail)
+        )
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
