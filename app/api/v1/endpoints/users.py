@@ -5,6 +5,8 @@ from app.db.session import get_db
 from app.schemas.user import UserCreate, UserOut
 from app.services import user_service
 from app.services.user_service import UsernameAlreadyExistsError
+from app.api.deps import get_current_user
+from app.models.user import User
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -16,6 +18,10 @@ async def create_user(payload: UserCreate, db: AsyncSession = Depends(get_db)) -
     except UsernameAlreadyExistsError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="用户名已存在") from exc
     return UserOut.model_validate(user)
+
+@router.get("/me", response_model=UserOut, summary="当前登录用户")
+async def read_current_user(current_user: User = Depends(get_current_user)) -> UserOut:
+    return UserOut.model_validate(current_user)
 
 
 @router.get("/{user_id}", response_model=UserOut, summary="查询用户")
