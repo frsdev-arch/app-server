@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "app-server"
     DEBUG: bool = False
+    LOG_TO_FILE: bool = True
     DATABASE_URL: str
     TEST_DATABASE_URL: str = ""
     SECRET_KEY: str
